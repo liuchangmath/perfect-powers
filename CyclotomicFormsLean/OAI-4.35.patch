@@ -1,0 +1,207 @@
+--- a/OAI/NumberTheory/Beal/Cone/Geometry.lean
++++ b/OAI/NumberTheory/Beal/Cone/Geometry.lean
+@@ -1,4 +1,6 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
++import Mathlib.Analysis.SpecialFunctions.Sqrt
+ 
+ public import OAI.NumberTheory.Beal.Cone.Sector
+ import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
+--- a/OAI/NumberTheory/Beal/Jets/FontaineWitt.lean
++++ b/OAI/NumberTheory/Beal/Jets/FontaineWitt.lean
+@@ -1,7 +1,9 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ /-
+ This construction uses Jiedong Jiang's implementation of Fontaine's theta map in Mathlib.
+ -/
+ module
++import Mathlib.RingTheory.AdicCompletion.Functoriality
+ 
+ public import OAI.NumberTheory.Beal.Jets.FontaineBase
+ import Mathlib.RingTheory.Perfectoid.FontaineTheta
+--- a/OAI/NumberTheory/Beal/PrimeEstimate/Disk.lean
++++ b/OAI/NumberTheory/Beal/PrimeEstimate/Disk.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ /-
+ Compare Mathlib.Analysis.Complex.Harmonic.Analytic.
+ Differentiability after isExactOn_ball.
+@@ -7,6 +8,7 @@
+ Authors: Stefan Kebekus
+ -/
+ module
++import Mathlib.Analysis.Complex.RemovableSingularity
+ 
+ public import Mathlib.Analysis.Calculus.LogDeriv
+ public import Mathlib.Analysis.Complex.BorelCaratheodory
+--- a/OAI/NumberTheory/Beal/PrimeEstimate/Laplace.lean
++++ b/OAI/NumberTheory/Beal/PrimeEstimate/Laplace.lean
+@@ -1,4 +1,6 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
++public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+ 
+ public import Mathlib.NumberTheory.LSeries.SumCoeff
+ import Mathlib.Analysis.Calculus.ParametricIntegral
+--- a/OAI/NumberTheory/Beal/PrimeEstimate/Right.lean
++++ b/OAI/NumberTheory/Beal/PrimeEstimate/Right.lean
+@@ -1,4 +1,6 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
++import Mathlib.MeasureTheory.Function.Floor
+ 
+ public import OAI.NumberTheory.Beal.PrimeEstimate.Laplace
+ public import Mathlib.Analysis.Calculus.LogDeriv
+--- a/OAI/NumberTheory/Beal/Segre/Grid.lean
++++ b/OAI/NumberTheory/Beal/Segre/Grid.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import OAI.NumberTheory.Beal.Segre.Mesh
+@@ -228,10 +229,13 @@
+     ∃ M : Mesh, M.Fits g D t ∧ b < M.gain := by
+   let f (d : ℝ) := Real.log ((D.hi/2 - 4*d)/(D.lo/2 + 4*d)) * (t * (1 - 8*d/D.lo))
+   have hf : ContinuousAt f 0 := by
+-    have := D.pos
+-    have := D.hi_pos
++    have hLo := D.pos
++    have hHi := D.hi_pos
++    have hdiv : (D.hi / 2 - 4 * 0) / (D.lo / 2 + 4 * 0) ≠ 0 := by
++      rw [mul_zero, sub_zero, add_zero]
++      exact div_ne_zero (div_ne_zero hHi.ne' two_ne_zero) (div_ne_zero hLo.ne' two_ne_zero)
+     unfold f
+-    fun_prop (disch := simp; positivity)
++    fun_prop (disch := first | exact hdiv | simp only [mul_zero, add_zero] <;> positivity)
+   have h0 : f 0 = D.len * t := by simp [f, Band.len, div_div_div_cancel_right₀ (show (2:ℝ) ≠ 0 by norm_num)]
+   obtain ⟨d,hd,h⟩ := ((eventually_small g D).and
+     (hf.continuousWithinAt.eventually (lt_mem_nhds (hb.trans_eq h0.symm)))).exists
+--- a/OAI/NumberTheory/Transcendence/Arith/Local/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Local/Basic.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import Mathlib.NumberTheory.Padics.Complex
+@@ -412,8 +413,8 @@
+ 
+ /-- For comparison with Mathlib's valuation normalization. -/
+ theorem cp_norm_eq_valuation (x : ℂ_[p]) : ‖x‖ = ((Valued.v x : NNReal) : ℝ) := by
+-  rw [PadicComplex.norm_eq_norm, Valuation.norm_def, PadicComplex.RankOne.hom_eq_embedding,
+-    Valuation.embedding_restrict]
++  rw [PadicComplex.norm_eq_norm]
++  exact congrArg (fun t : NNReal => (t : ℝ)) (Valuation.embedding_restrict Valued.v x)
+ 
+ /-- Comparison with Mathlib's ring of integers (`𝓞_ℂ_[p]`). -/
+ theorem integers_cp : integers ℂ_[p] = 𝓞_ℂ_[p] := by
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import Mathlib.Topology.Algebra.Group.Units
+@@ -83,11 +84,11 @@
+ def deg : ℕ := v.e * v.f
+ 
+ lemma e_pos : 0 < v.e := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
++  let : AddMonoid.FG (𝓞 K) := inferInstanceAs (AddGroup.FG (𝓞 K))
+   exact Ideal.ramificationIdx_pos ..
+ 
+ lemma f_pos : 0 < v.f := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
++  let : AddMonoid.FG (𝓞 K) := inferInstanceAs (AddGroup.FG (𝓞 K))
+   exact Ideal.inertiaDeg_pos ..
+ 
+ lemma deg_pos : 0 < v.deg := Nat.mul_pos v.e_pos v.f_pos
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
+@@ -59,7 +60,7 @@
+ private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
+     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
+   rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
+-  simp [WithZero.exp]
++  rfl
+ 
+ @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
+ 
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import Mathlib.GroupTheory.Finiteness
+@@ -28,7 +29,8 @@
+ /-- Gordan's lemma, here with a single inequality. -/
+ theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
+     (cut w P).FG := by
+-  obtain ⟨s, rfl⟩ := hP
++  obtain ⟨s, hs⟩ := hP.exists_minimal_closure_eq
++  obtain rfl := hs.1
+   -- Use multiplicity vectors on s plus a slot for leftover weight.
+   let G := Multiplicative (Option s → ℕ)
+   have : WellQuasiOrderedLE G := inferInstanceAs (WellQuasiOrderedLE (Option s → ℕ))
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Powers
+@@ -107,7 +108,7 @@
+       Submonoid.closure_le.mpr Set.inter_subset_right,
+       c, fun n x hx => g (ofAdd n, x) (words_iff.mp hx)⟩
+     have f := fs.inter_of_left (P.bank b)
+-    exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
++    exact (Submonoid.fg_iff _).mpr ⟨_, rfl, f⟩
+   · rintro _ ⟨⟨n,x⟩, ⟨hx, hn⟩, rfl⟩
+     obtain ⟨c, h⟩ := (hb n x hx).liquid
+     obtain ⟨s, fs, g⟩ := cash (δ:=δ) (c:=c) hn h
+@@ -135,7 +136,8 @@
+       (∀ n x, (n,x) ∈ B → ∀ i, P.price i x ≤ n * b i) ∧
+       ∀ n x j, issues M n x j → 0 ≤ j → x ∈ Words B n := by
+   let w : GradedTensor K S →* _ := MonoidHom.snd _ _
+-  obtain ⟨s, hs⟩ := fg_cut w fg
++  obtain ⟨s, hmin⟩ := (fg_cut w fg).exists_minimal_closure_eq
++  have hs := hmin.1
+   let B : Alpha K S := (fun t => (toAdd t.1.1, t.1.2)) '' (s : Set (GradedTensor K S))
+   have good (t) (ht : t ∈ (s : Set (GradedTensor K S))) :
+       t ∈ P.bank b ∧ 0 ≤ toAdd t.2 := by
+--- a/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
+@@ -1,3 +1,4 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
+ 
+ public import Mathlib.Data.Fin.Tuple.Basic
+@@ -410,12 +411,12 @@
+ def partner (j x : ℕ) : ℕ := x ^^^ 2 ^ j
+ 
+ @[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x :=
+-  Nat.xor_xor_cancel_right x (2 ^ j)
++  by simp [partner, Nat.xor_assoc]
+ 
+ theorem partner_ne (j x : ℕ) : partner j x ≠ x := by
+   intro heq
+   have h := congrArg (fun y ↦ x ^^^ y) heq
+-  simp [partner] at h
++  simp [partner, ← Nat.xor_assoc] at h
+ 
+ /-- A comparator partner is a valid position in the same power-of-two array. -/
+ theorem partner_lt {b j x : ℕ} (hx : x < 2 ^ b) (hj : j < b) : partner j x < 2 ^ b :=
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
+@@ -1,4 +1,6 @@
++-- Adapted from openai/math for Lean and mathlib 4.35.0. See OAI-SOURCE.md.
+ module
++import Mathlib.Data.Finset.Max
+ 
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostNetwork
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
